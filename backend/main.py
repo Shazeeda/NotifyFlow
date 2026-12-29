@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from models import NotificationRequest
 from notification_service import generate_notification
 
@@ -14,6 +14,12 @@ def root():
 @app.post("/notifications")
 def create_notification(request: NotificationRequest):
     message = generate_notification(request.event_type)
+
+    if message is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported event type"
+        )
 
     return {
         "status": "accepted",
