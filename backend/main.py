@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from models import NotificationRequest
+from notification_service import generate_notification
 
 app = FastAPI(title="NotifyFlow API")
 
@@ -10,15 +11,14 @@ def root():
         "version": "2.0"
     }
 
-@app.get("/health")
-def health():
-    return {"status": "healthy"}
-
 @app.post("/notifications")
 def create_notification(request: NotificationRequest):
+    message = generate_notification(request.event_type)
+
     return {
         "status": "accepted",
         "customer_id": request.customer_id,
         "email": request.email,
-        "event_type": request.event_type
+        "event_type": request.event_type,
+        "message": message
     }
